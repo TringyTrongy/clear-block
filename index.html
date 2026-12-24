@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clear block: a picture made only of moved sunlight</title>
+<meta name="description" content="A clear block with nothing printed on it. Lift it off the floor and its light gathers into a picture. Then put in your own.">
+<meta name="theme-color" content="#6d160d">
+<meta property="og:title" content="Clear block: a picture made only of moved sunlight">
+<meta property="og:description" content="A clear block with nothing printed on it. Lift it off the floor and its light gathers into a picture. Then put in your own.">
+<meta property="og:image" content="https://tringytrongy.github.io/clear-block/media/card.png">
+<meta property="og:url" content="https://tringytrongy.github.io/clear-block/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/arima-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="stage">
+    <div class="floor">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="grab" id="grab" aria-hidden="true"></div>
+    <div class="say">
+      <h1>Nothing is printed on this block</h1>
+      <p id="state"></p>
+    </div>
+    </div>
+    <div class="desk">
+      <label class="lift"><span>Lift the block <output id="cm"></output></span>
+        <input type="range" id="lift" min="0.5" max="22" step="0.1" value="1"></label>
+      <div class="row" role="group" aria-label="Picture in the block">
+        <button data-pic="eye" aria-pressed="true">An eye</button>
+        <button data-pic="knot" aria-pressed="false">A knot</button>
+        <button data-pic="word" aria-pressed="false">A word</button>
+        <button data-pic="file" aria-pressed="false">Your picture</button>
+      </div>
+      <form id="spell" hidden><label class="sr" for="word">Word to put in the block</label><input id="word" maxlength="24" autocomplete="off" value="vanakkam"><button>Carve it</button></form>
+      <input type="file" id="file" accept="image/*" class="sr" tabindex="-1" aria-label="Choose a picture">
+    </div>
+    <p class="sr" id="heard" role="status"></p>
+  </section>
+
+  <section class="tell">
+    <h2>It only moves light around</h2>
+    <div class="cols">
+      <p>One face of the block is flat. The other rises and falls by a few millimetres, so gently that you barely see it. Each patch of that surface tips the sunlight a little to one side. Every bright line you see is light that was taken from somewhere dark. Nothing is added.</p>
+      <p>Finding the surface is a moving job: carry an even sheet of light into the picture with the least total movement. That is a famous problem called optimal transport, first asked about piles of earth in 1781. Your browser solves it in a few seconds each time you change the picture.</p>
+      <p>The picture forms at 15 cm because that is the height I asked for. Below that the light has not finished gathering. Above it, the rays draw tight and begin to cross. Far enough up, all you would have left is bright folded lines, like the ones at the bottom of a swimming pool.</p>
+    </div>
+  </section>
+
+  <section class="tell last">
+    <h2>If you want a real one</h2>
+    <div class="cols">
+      <p>This file is a 10 cm block of clear acrylic. <span id="depth"></span> I have not made one yet. The method is proven, and people have cut and shown blocks like this, but my file has only been tested with simulated light.</p>
+      <p>It needs a CNC mill and careful polishing. A 3D print will not work as it comes off the printer: the layer lines are steeper than the shape itself, and they scatter the light.</p>
+      <p><button id="save" disabled>Download the block (STL, 7 MB)</button></p>
+      <p>Use the sun, not a lamp, and hold the flat face square to it. The sun is half a degree wide, so fine detail blurs by about 1.4 mm at 15 cm. The page includes that blur. It leaves out colour fringes, surface scratches and the light lost inside the block.</p>
+    </div>
+    <p class="end">Pictures stay on your device. Made by <a href="https://github.com/TringyTrongy">Viswes</a>. <a href="https://github.com/TringyTrongy/clear-block">Code and tests on GitHub</a>.</p>
+  </section>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
