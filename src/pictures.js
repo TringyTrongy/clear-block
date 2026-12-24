@@ -46,6 +46,6 @@ export function word(n, text) {
 
 /** Someone's own picture: cropped to a square, stretched to use the full range of light. */
 export async function file(n, blob) {
-  const im = await createImageBitmap(blob), x = sheet(n), s = Math.min(im.width, im.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, n, n); im.close();
-  const g = read(x, n), v = Float64Array.from(g).sort(), lo = v[Math.floor(v.length * 0.02)], hi = v[Math.floor(v.length * 0.98)]; return g.map((q) => Math.max(0, Math.min(1, (q - lo) / Math.max(0.05, hi - lo))));
+  const im = await createImageBitmap(blob), x = sheet(n), s = Math.min(im.width, im.height); x.fillStyle = '#fff'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = 'high'; x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, n, n); im.close();
+  const g = read(x, n), v = Float64Array.from(g).sort(), lo = v[Math.floor(v.length * 0.02)], hi = v[Math.floor(v.length * 0.98)]; if (hi - lo < 0.03) throw new Error('flat'); return g.map((q) => Math.max(0, Math.min(1, (q - lo) / (hi - lo))));
 }

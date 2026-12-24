@@ -20,7 +20,7 @@ Nothing is drawn or projected. The block only moves light around: every bright l
 A static page. Pictures are read in the browser and never uploaded. Works by touch, mouse and keyboard.
 
 ## Capabilities and Constraints
-- Optimal transport solve at 256 by 256 in about two seconds.
+- Optimal transport solve at 256 by 256 in a few seconds.
 - Exact Snell refraction through one carved face; acrylic, index 1.49.
 - Exports the block as an STL.
 - Blacks are never fully black. The sun is not a point, so fine detail blurs with distance.

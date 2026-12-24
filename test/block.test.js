@@ -45,3 +45,20 @@ test('the STL is closed and has the volume of the block', () => {
   assert.equal([...edges.values()].filter(Boolean).length, 0, 'every edge has its partner');
   const mean = block.z.reduce((a, b) => a + b) / block.z.length; assert.ok(Math.abs(vol / (100 * 100 * (8 + mean * 100)) - 1) < 0.01, `${vol}`);
 });
+test('the exported solid, turned over, throws the picture the right way round', () => {
+  // Reads only the STL. Turns the part over, sends light straight down, bends it with the vector form of Snell's law.
+  const n = 64, ell = new Float64Array(n * n); for (let y = 8; y < 56; y++) for (let x = 14; x < 46; x++) if (x < 22 || y > 47) ell[y * n + x] = 1; // a capital L
+  const s = finish(ell, n, { rounds: 12 }), v = new DataView(stl(s.z, n)), seen = new Float64Array(n * n);
+  for (let t = 0; t < v.getUint32(80, true); t++) {
+    const p = [0, 1, 2].map((k) => { const [x, y, z] = [0, 1, 2].map((c) => v.getFloat32(84 + t * 50 + 12 + k * 12 + c * 4, true)); return [100 - x, y, -z]; }); // turned about the line down its middle
+    const a = p[1].map((q, i) => q - p[0][i]), b = p[2].map((q, i) => q - p[0][i]), m = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...m); if (!(m[2] / l < -0.3)) continue; // keep the carved underside
+    const N = m.map((q) => q / l), c = -N[2], k = 1 - GLASS ** 2 * (1 - c * c), out = [0, 0, -1].map((d, i) => GLASS * d + (Math.sqrt(k) - GLASS * c) * N[i]);
+    const px = (p[0][0] + p[1][0] + p[2][0]) / 3 - 150 * out[0] / out[2], py = (p[0][1] + p[1][1] + p[2][1]) / 3 - 150 * out[1] / out[2];
+    const gx = Math.round(px / 100 * n - 0.5), gy = Math.round((100 - py) / 100 * n - 0.5); if (gx >= 0 && gy >= 0 && gx < n && gy < n) seen[gy * n + gx] += l; // seen from above: right is right, up is up
+  }
+  const flip = (g, f) => g.map((_, i) => g[f(i % n, i / n | 0)]), right = likeness(seen, s.nu);
+  const wrong = [flip(s.nu, (x, y) => y * n + n - 1 - x), flip(s.nu, (x, y) => (n - 1 - y) * n + x), flip(s.nu, (x, y) => x * n + y)].map((g) => likeness(seen, g));
+  assert.ok(right > 0.8 && wrong.every((w) => w < right - 0.3));
+});
+test('light leans towards the thicker side, in both directions', () => { assert.ok(bend(0.2, 0)[0] > 0 && bend(-0.2, 0)[0] < 0 && bend(0, 0.2)[1] > 0 && bend(0, -0.2)[1] < 0); assert.equal(bend(0.2, 0)[1], 0); });
+test('the picture asked for holds exactly as much light as falls on the block', () => { const t = target([0, 1, 1, 0.3], 0.1); assert.ok(Math.abs(t.reduce((a, b) => a + b) - 4) < 1e-12); });

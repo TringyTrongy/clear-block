@@ -21,12 +21,13 @@ vec3 sky(vec3 p,vec3 d){ // open courtyard above, eaves round it
  if(d.z<.02)return vec3(.05,.03,.025);vec3 q=p+d*(6.-p.z)/d.z;float e=q.x*.8+q.y*.45-2.12;return mix(vec3(1.5,1.62,1.75),vec3(.05,.035,.03),smoothstep(-.05,.05,e));}
 vec3 ground(vec3 p,vec3 d){
  vec2 q=p.xy;float cloud=noise(q*1.7)*.6+noise(q*5.)*.28+noise(q*19.)*.12;
- vec3 a=vec3(.27,.0185,.0095)*(.78+.46*cloud);
+ vec3 a=vec3(.27,.0185,.0095)*(.88+.24*cloud);
  float y=-q.y-.64;const float T=.24; // the tiled band in front of the light
  if(y>-.03&&y<T+.03){a=vec3(.012);if(y>0.&&y<T){vec2 t=vec2(q.x/T,y/T);a=textureLod(tile,t,clamp(log2(512.*T/zoom/res.y*1.6),0.,6.)).rgb;a*=a;float g=min(min(fract(t.x),1.-fract(t.x)),min(t.y,1.-t.y));a*=mix(.55,1.,smoothstep(0.,.012,g));}}
  float l=sun(q);vec3 c=a*(vec3(.16,.19,.25)+vec3(1.75,1.62,1.42)*l);
  c+=vec3(1.,.62,.27)*pow(max(l-1.05,0.),1.3)*.32; // polish scatters the brightest light back as white
- float f=.03+.6*pow(1.-max(-d.z,0.),5.);return c+f*.12*vec3(.7,.8,.95);}
+ float f=.035+.7*pow(1.-max(-d.z,0.),5.);vec3 r=normalize(vec3(d.xy+(vec2(noise(q*3.1),noise(q*3.1+9.))-.5)*.035,-d.z));float t=h/max(r.z,.05);vec2 b=abs(p.xy+r.xy*t);float hit=1.-smoothstep(.47,.53,max(b.x,b.y)); // polished: it mirrors the courtyard, softly, and the block
+ return c+f*mix(sky(p,r)*.34,vec3(.42,.62,.6),hit*.8);}
 vec3 face(vec2 p){vec2 t=textureLod(tilt,vec2(p.x,-p.y)+.5,0.).xy;return normalize(vec3(-t.x,t.y,-1.));} // outward normal of the carved underside
 vec3 rim(vec3 p,vec3 lo,vec3 hi){vec3 e=min(p-lo,hi-p);float m=min(max(e.x,e.y),min(max(e.x,e.z),max(e.y,e.z)));return vec3(.8,.95,.92)*(1.-smoothstep(.003,.009,m))*.75;}
 vec3 follow(vec3 c,vec3 d){
